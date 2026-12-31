@@ -267,5 +267,6 @@ input[type=range]{position:relative;z-index:1;-webkit-appearance:none;appearance
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}@view-transition{navigation:none}}
 
 /* Google drops its own ads between our blocks: they always take a full row, and two-column layouts close up around them */
+main,.foot,.google-auto-placed{overflow-x:clip}
 .google-auto-placed{grid-column:1/-1;flex:0 0 100%;min-width:0;max-width:100%}
 .lp,.ix,.tp,.learn,.lcols,.make,.basics,.lists,.boards,.board,.starbox,.today .wrap,.case .wrap,.cast .wrap,.dayhead,.end .wrap,.ngrid{grid-auto-flow:row dense}
