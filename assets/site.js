@@ -230,7 +230,7 @@
   function row(p) {
     var s = p[0], m = [L.genres[s.genre]], who = s.artist; if (s.bpm) m.push(L.tempo[(s.bpm >= 76) + (s.bpm >= 96) + (s.bpm >= 116) + (s.bpm >= 132)] + " (" + s.bpm + ")"); m = m.concat(words(s), s.sung ? L.sung : L.unsung, s.sec ? fl(s.sec / 60) + ":" + pad(s.sec % 60) : []);
     if (!L.cjk && s.latin && !/[A-Za-z]{2}/.test(s.artist)) who = s.latin + " (" + s.artist + ")";
-    return "<li>" + badge(p[1]) + '<div><p class="st"><a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">' + esc(s.title) + "</a> <span>" + esc(who) + '</span></p><p class="sm">' + esc(m.join(L.sep)) + "</p></div></li>";
+    return "<li>" + badge(p[1]) + '<span class="sg"><span class="st"><a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">' + esc(s.title) + "</a> <span>" + esc(who) + '</span></span><span class="sm">' + esc(m.join(L.sep)) + "</span></span></li>";
   }
   function curve(ps) {
     var w = 640, h = 190, tot = ps.reduce(function (a, p) { return a + (p[0].sec || 235); }, 0), x = 0, pts = [], bands = "", d = "";

@@ -130,8 +130,8 @@ section{position:relative}
 .curve figcaption{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--faint);padding:.35rem .2rem 0}
 
 /* songs */
-.songs li{display:flex;gap:.9rem;padding:.95rem 0;border-bottom:1.5px solid var(--rule)}.songs li>div{min-width:0;flex:1}
-.songs .g{margin-top:.15rem}.st{line-height:1.45}.st a{margin-inline-end:.3rem;font-weight:700;text-decoration-color:var(--rule)}.st a:hover{text-decoration-color:currentColor}.st span{color:var(--faint);}
+.songs li{display:flex;gap:.9rem;padding:.95rem 0;border-bottom:1.5px solid var(--rule)}.songs .sg{min-width:0;flex:1}
+.songs .g{margin-top:.15rem}.st,.sm,.sw{display:block}.st{line-height:1.45}.st a{margin-inline-end:.3rem;font-weight:700;text-decoration-color:var(--rule)}.st a:hover{text-decoration-color:currentColor}.st span{color:var(--faint);}
 .sm{font-size:.8125rem;line-height:1.6;color:var(--faint);font-variant-numeric:tabular-nums}.sw{font-size:.9375rem;line-height:1.6;margin-top:.15rem}
 @media (min-width:900px){.songs.two{columns:2;column-gap:3.5rem}.songs.two li{break-inside:avoid}}
 
