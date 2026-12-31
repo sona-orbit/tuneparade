@@ -265,3 +265,7 @@ input[type=range]{position:relative;z-index:1;-webkit-appearance:none;appearance
 /* plain documents */
 .doc{padding-top:2rem;max-width:46rem}.doc h1{font-size:clamp(2rem,1.5rem + 2.2vw,3.25rem);margin-bottom:.8rem}.doc h2{font-size:1.375rem;margin:2.4rem 0 .5rem}.doc p+p{margin-top:.8em}.doc .date{color:var(--faint);font-size:.9375rem}.doc .intro{font-size:1.125rem;margin-top:.8rem}.nf li{padding:.4rem 0}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}@view-transition{navigation:none}}
+
+/* Google drops its own ads between our blocks: they always take a full row, and two-column layouts close up around them */
+.google-auto-placed{grid-column:1/-1;flex:0 0 100%;min-width:0;max-width:100%}
+.lp,.ix,.tp,.learn,.lcols,.make,.basics,.lists,.boards,.board,.starbox,.today .wrap,.case .wrap,.cast .wrap,.dayhead,.end .wrap,.ngrid{grid-auto-flow:row dense}
