@@ -162,7 +162,7 @@
   }
   function wantNow(c, d) {
     var p = pillars(d, true), now = [0, 0, 0, 0, 0]; now[toneAt(d.getHours())] += .5; now[fl(p[2][0] / 2)] += .2;
-    spread(p[2][1]).forEach(function (h) { now[fl(h[0] / 2)] += .2 * h[1]; }); spread(p[1][1]).forEach(function (h) { now[fl(h[0] / 2)] += .1 * h[1]; });
+    spread(p[2][1]).forEach(function (h) { now[fl(h[0] / 2)] += .2 * h[1]; }); spread(p[1][1]).forEach(function (h) { now[fl(h[0] / 2)] += .35 * h[1]; });
     return c.want.map(function (w, i) { var v = w + 1.1 * (now[i] - .2); return w > 0 ? Math.max(.05, v) : Math.min(0, v); });
   }
   var listed = function (a) { try { return new Intl.ListFormat(root.lang, { type: "conjunction" }).format(a); } catch (e) { return a.join(", "); } };

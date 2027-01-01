@@ -1,5 +1,6 @@
 {
  "scout": "https://wuyin-scout.pocket-relay.workers.dev/scout",
+ "hear": "https://wuyin-scout.pocket-relay.workers.dev/hear",
  "songs": "https://sonaorbit.app/tuneparade/app/songs.json",
- "songsVersion": 5
+ "songsVersion": 6
 }
