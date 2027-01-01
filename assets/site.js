@@ -258,7 +258,7 @@
         pool.forEach(function (s) {
           if (used[s.id] || avoid[s.id] || prev && prev.key === s.key) return; var fit, v;
           if (need === "now") fit = Math.max(0, 1 - Math.abs(s.feel[0] - en) / 6); else { fit = near(AIM[need][0].map(function (x, k) { return x + (AIM[need][1][k] - x) * t; }), s.feel); if ((need === "focus" || need === "sleep") && s.sung) fit *= .75; }
-          v = (want ? .45 * fit + .2 * s.fit[leg[0]] + .24 * suits(s) : .65 * fit + .25 * s.fit[leg[0]]) + (s.tone === leg[0] ? .1 : -.02) + Math.random() * .1 - (singers[s.key] ? .25 : 0) - (prev ? jump(prev, s) : 0) + (s.genre === L.home ? .02 : 0) - .045 * Math.max(0, (styles[s.genre] || 0) - 1) - Math.min(.14, Math.max(0, (s.sec || 235) - 390) / 2000);
+          v = (want ? .45 * fit + .2 * s.fit[leg[0]] + .24 * suits(s) : .65 * fit + .25 * s.fit[leg[0]]) + (s.tone === leg[0] ? .1 : -.02) + Math.random() * .16 - (singers[s.key] ? .25 : 0) - (prev ? jump(prev, s) : 0) + (genres.length ? 0 : (s.genre === L.home ? .05 : 0) - .03 * (styles[s.genre] || 0)) - .045 * Math.max(0, (styles[s.genre] || 0) - 1) - Math.min(.14, Math.max(0, (s.sec || 235) - 390) / 2000);
           if (v > bs) { bs = v; best = s; }
         });
         if (!best) break; var span = best.sec || 235; if (n && clock + span / 2 > due) break;
