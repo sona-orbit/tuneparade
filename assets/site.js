@@ -115,7 +115,7 @@
 
   // ── copy song names ──
   function copyList(btn, box, done) {
-    var text = $$("li", box).map(function (l) { return $(".st b", l).textContent + " - " + $(".st span", l).textContent; }).join("\n"), old = btn.textContent;
+    var text = $$("li", box).map(function (l) { return $(".st span", l).textContent + " - " + $(".st b", l).textContent; }).join("\n"), old = btn.textContent;
     var ok = function () { btn.textContent = done; setTimeout(function () { btn.textContent = old; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
     function fallback() { var a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) {} a.remove(); }
