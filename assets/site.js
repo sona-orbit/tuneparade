@@ -115,7 +115,7 @@
 
   // ── copy song names ──
   function copyList(btn, box, done) {
-    var text = $$("li", box).map(function (l) { return $(".st a", l).textContent + " – " + $(".st span", l).textContent; }).join("\n"), old = btn.textContent;
+    var text = $$("li", box).map(function (l) { return $(".st b", l).textContent + " - " + $(".st span", l).textContent; }).join("\n"), old = btn.textContent;
     var ok = function () { btn.textContent = done; setTimeout(function () { btn.textContent = old; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
     function fallback() { var a = document.createElement("textarea"); a.value = text; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) {} a.remove(); }
@@ -275,7 +275,7 @@
   function row(p) {
     var s = p[0], m = [L.genres[s.genre]], who = s.artist; if (s.bpm) m.push(L.tempo[(s.bpm >= 76) + (s.bpm >= 96) + (s.bpm >= 116) + (s.bpm >= 132)] + " (" + s.bpm + ")"); m = m.concat(words(s), s.sung ? L.sung : L.unsung, s.sec ? fl(s.sec / 60) + ":" + pad(s.sec % 60) : []);
     if (!L.cjk && s.latin && !/[A-Za-z]{2}/.test(s.artist)) who = s.latin + " (" + s.artist + ")";
-    return "<li>" + badge(p[1]) + '<span class="sg"><span class="st"><a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">' + esc(s.title) + "</a> <span>" + esc(who) + '</span></span><span class="sm">' + esc(m.join(L.sep) + L.sep) + '<a href="https://open.spotify.com/search/' + encodeURIComponent(s.title + " " + s.artist) + '" target="_blank" rel="noopener">Spotify</a></span></span></li>';
+    return "<li>" + badge(p[1]) + '<span class="sg"><span class="st"><b>' + esc(s.title) + "</b> <span>" + esc(who) + '</span></span><span class="sm">' + esc(m.join(L.sep)) + '</span><span class="sm go2"><a href="https://open.spotify.com/search/' + encodeURIComponent(s.title + " " + s.artist) + '" target="_blank" rel="noopener">Spotify</a> <a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">Apple Music</a></span></span></li>';
   }
   function curve(ps) {
     var w = 640, h = 190, tot = ps.reduce(function (a, p) { return a + (p[0].sec || 235); }, 0), x = 0, pts = [], bands = "", d = "";

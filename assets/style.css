@@ -131,7 +131,7 @@ section{position:relative}
 
 /* songs */
 .songs li{display:flex;gap:.9rem;padding:.95rem 0;border-bottom:1.5px solid var(--rule)}.songs .sg{min-width:0;flex:1}
-.songs .g{margin-top:.15rem}.st,.sm,.sw{display:block}.st{line-height:1.45}.st a{margin-inline-end:.3rem;font-weight:700;text-decoration-color:var(--rule)}.st a:hover{text-decoration-color:currentColor}.st span{color:var(--faint);}
+.songs .g{margin-top:.15rem}.st,.sm,.sw{display:block}.st{line-height:1.45}.st b{margin-inline-end:.3rem;font-weight:700}.go2 a{display:inline-block;margin-inline-end:.9rem;padding-block:.15rem;text-decoration-color:var(--rule)}.go2 a:hover{text-decoration-color:currentColor}.tosp{margin-top:.8rem}.st span{color:var(--faint);}
 .sm{font-size:.8125rem;line-height:1.6;color:var(--faint);font-variant-numeric:tabular-nums}.sw{font-size:.9375rem;line-height:1.6;margin-top:.15rem}
 @media (min-width:900px){.songs.two{columns:2;column-gap:3.5rem}.songs.two li{break-inside:avoid}}
 
@@ -201,7 +201,7 @@ input[type=range]{position:relative;z-index:1;-webkit-appearance:none;appearance
 /* home: saving */
 .save{padding-top:var(--gap)}.shots{display:flex;gap:1.25rem;overflow-x:auto;scroll-snap-type:x mandatory;margin:1.6rem -1.25rem 1.25rem;padding:.2rem 1.25rem 1rem;scrollbar-width:none}.shots li{flex:0 0 min(72vw,17rem);scroll-snap-align:center;display:grid;gap:.45rem;align-content:start}.shots p{line-height:1.6}
 .phone{display:block;border:3px solid var(--ink);border-radius:2.6rem;overflow:hidden;background:#FBF6EB;padding:0;margin-bottom:.7rem}.phone img{width:100%}
-@media (min-width:900px){.shots{overflow:visible;margin-inline:0;padding-inline:0;gap:0;justify-content:space-between}.shots li{flex-basis:19rem}.shots li:nth-child(2){margin-top:4.5rem}.shots li:nth-child(3){margin-top:9rem}.save>.small{max-width:34rem;margin-top:-6rem}}
+@media (min-width:900px){.shots{overflow:visible;margin-inline:0;padding-inline:0;gap:0;justify-content:space-between}.shots{gap:1.5rem}.shots li{flex:1 1 0}.shots li:nth-child(even){margin-top:4.5rem}.save>.small{max-width:40rem}}
 
 /* home: sources */
 .src{padding-top:var(--gap)}.src>p{max-width:38rem;margin-top:.6rem}.src dl{border-top:3px solid var(--ink);margin:1.6rem 0}.src dl div{padding:1.1rem 0;border-bottom:1.5px solid var(--rule)}.src dt{font-size:1.375rem}.src dd{max-width:44rem}
