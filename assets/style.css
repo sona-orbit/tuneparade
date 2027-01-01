@@ -153,6 +153,17 @@ section{position:relative}
   .bars details[open]::details-content{position:absolute;inset:0;pointer-events:none;height:auto}.bars details[open] .castin a{pointer-events:auto}
 }
 
+/* home: five playlists in one day */
+.shift{padding-top:var(--gap);display:grid;gap:2rem}.shsay{display:grid;gap:.8rem;align-content:start}.shsay>p{max-width:34rem}.shlook h3{font-size:1.375rem;margin-bottom:.6rem}.shlook .facts div{grid-template-columns:5.6rem 1fr}
+.shlist{display:grid;gap:.7rem;align-content:start;min-width:0}
+.fives{border:3px solid var(--mark);border-radius:1.5rem;overflow:clip}
+.fives li{background:var(--field);color:var(--on);--b:var(--on);--c:var(--field);display:grid;grid-template-columns:1fr 4.5rem;column-gap:.8rem;padding:1rem 1rem 1rem 1.2rem;position:relative;transition:background .4s,color .4s}.fives li+li{border-top:3px solid var(--mark)}
+.fives .at{display:flex;align-items:center;gap:.7rem;grid-column:1;font-size:1.75rem;line-height:1.15;font-variant-numeric:tabular-nums}.fives .at b{font:700 .8125rem/1 var(--text);border:2px solid var(--b);border-radius:9rem;padding:.3rem .6rem}
+.fl{grid-column:1;min-width:0}.fives .fr{margin:.45rem 0 .5rem}.fs{display:grid;gap:.15rem;font-size:.9375rem;line-height:1.5}
+.who{grid-column:2;grid-row:1/3;align-self:end;height:7.5rem;margin-bottom:-1rem;background:bottom/contain no-repeat}
+.fives [data-tone=jue] .who{background-image:url(img/jue.webp)}.fives [data-tone=zhi] .who{background-image:url(img/zhi.webp)}.fives [data-tone=gong] .who{background-image:url(img/gong.webp)}.fives [data-tone=shang] .who{background-image:url(img/shang.webp)}.fives [data-tone=yu] .who{background-image:url(img/yu.webp)}
+@media (min-width:900px){.shift{grid-template:auto 1fr/minmax(0,1fr) minmax(0,1.15fr);gap:2rem 3.5rem}.shlist{grid-area:1/2/3/3}.shlook .facts div{grid-template-columns:8.5rem 1fr}.fives li{grid-template-columns:6.8rem 1fr 6rem;padding:1.15rem 1.4rem}.fives .at{flex-direction:column;align-items:flex-start;gap:.5rem}.fl{grid-column:2}.fives .fr{margin-top:0}.who{grid-column:3;grid-row:1;margin-bottom:-1.15rem;height:8.5rem}}
+
 /* playlists board */
 .lists{padding-top:var(--gap);display:grid;gap:.6rem}
 .boards{display:grid;gap:2.5rem;margin-top:1.6rem}.boards section+section{margin-top:2.5rem}.boards h3{font-size:1.375rem;margin-bottom:.2rem}.boards section>p{color:var(--faint)}

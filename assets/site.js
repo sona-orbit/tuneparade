@@ -272,9 +272,10 @@
     var f = s.feel, B = L.body, o = [[Math.abs(f[4] - 5.5), f[4] > 5.5 ? B.acoustic : B.electric, f[4] >= 7.5 || f[4] <= 2.5], [Math.abs(f[3] - 5.2), f[3] > 5.2 ? B.full : B.sparse, f[3] >= 7 || f[3] <= 3], [Math.abs(f[2] - 5.8), f[2] > 5.8 ? B.warm : B.cool, f[2] >= 7.5 || f[2] <= 3.5], [Math.abs(f[1] - 5.5), f[1] > 5.5 ? B.bright : B.dim, f[1] >= 7.5 || f[1] <= 3]];
     return o.filter(function (x) { return x[2]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 2).map(function (x) { return x[1]; });
   }
+  function named(s, both) { return !L.cjk && s.latin && !/[A-Za-z]{2}/.test(s.artist) ? both ? s.latin + " (" + s.artist + ")" : s.latin : s.artist; }
+  function steps(legs) { return '<span class="route">' + legs.map(function (l) { return "<span>" + badge(l[0]) + esc(L.tones[l[0]]) + "</span>"; }).join(arrow) + "</span>"; }
   function row(p) {
-    var s = p[0], m = [L.genres[s.genre]], who = s.artist; if (s.bpm) m.push(L.tempo[(s.bpm >= 76) + (s.bpm >= 96) + (s.bpm >= 116) + (s.bpm >= 132)] + " (" + s.bpm + ")"); m = m.concat(words(s), s.sung ? L.sung : L.unsung, s.sec ? fl(s.sec / 60) + ":" + pad(s.sec % 60) : []);
-    if (!L.cjk && s.latin && !/[A-Za-z]{2}/.test(s.artist)) who = s.latin + " (" + s.artist + ")";
+    var s = p[0], m = [L.genres[s.genre]], who = named(s, true); if (s.bpm) m.push(L.tempo[(s.bpm >= 76) + (s.bpm >= 96) + (s.bpm >= 116) + (s.bpm >= 132)] + " (" + s.bpm + ")"); m = m.concat(words(s), s.sung ? L.sung : L.unsung, s.sec ? fl(s.sec / 60) + ":" + pad(s.sec % 60) : []);
     return "<li>" + badge(p[1]) + '<span class="sg"><span class="st"><b>' + esc(s.title) + "</b> <span>" + esc(who) + '</span></span><span class="sm">' + esc(m.join(L.sep)) + '</span><span class="sm go2"><a href="https://open.spotify.com/search/' + encodeURIComponent(s.title + " " + s.artist) + '" target="_blank" rel="noopener">Spotify</a> <a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">Apple Music</a></span></span></li>';
   }
   function curve(ps) {
@@ -292,20 +293,35 @@
       var ps = compose(all, legs, minutes, need, genres, d, avoid, want); if (ps.length < Math.max(3, minutes * 60 / 235 / 2)) { few = genres.length > 0; ps = compose(all, legs, minutes, need, [], d, avoid, want); }
       last = ps; mix.dataset.tone = T[legs[0][0]]; var w = $(".mixwalk").walk; w.o.line = [[T[legs[0][0]], .8, .92]]; w.redraw();
       $("#why").textContent = ch && need === "now" ? fill(L.fate, listed(legs.map(function (l) { return L.stuff[l[0]]; })), L.open[legs[0][0]]) : need === "now" ? fill(L.both, L.moments[season(d)][part(d.getHours())], L.open[legs[0][0]]) : L.why[need];
-      $("#mroute").innerHTML = '<span class="route">' + legs.map(function (l) { return "<span>" + badge(l[0]) + esc(L.tones[l[0]]) + "</span>"; }).join(arrow) + "</span>";
+      $("#mroute").innerHTML = steps(legs);
       $("#mcount").textContent = fill(L.count, ps.length, Math.round(ps.reduce(function (a, p) { return a + (p[0].sec || 235); }, 0) / 60)) + (few ? " " + L.few : "");
       $("#mcurve").innerHTML = curve(ps); list.innerHTML = ps.map(row).join(""); whole(open); mix.classList.remove("busy");
     }).catch(function () { songs = null; mix.classList.remove("busy"); $("#mcount").textContent = L.fail; });
+  }
+  // The same person at five times of today.
+  function shift() {
+    var born = getBorn(), ch = born && chart(born), now = new Date(), slot = toneAt(now.getHours()), used = {};
+    load().then(function (all) {
+      $("#shwho").textContent = L.shift[ch ? 1 : 0];
+      $$("#shift .fives li").forEach(function (li) {
+        var d = new Date(now), h = +li.dataset.hour; d.setHours(h, 0, 0, 0);
+        var want = ch ? wantNow(ch, d) : null, legs = plan("now", 60, d, want), ps = compose(all, legs, 60, "now", [], d, used, want);
+        ps.forEach(function (p) { used[p[0].id] = 1; });
+        li.dataset.tone = T[legs[0][0]]; $("time + b", li).hidden = toneAt(h) !== slot; $(".fr", li).innerHTML = steps(legs);
+        $(".fs", li).innerHTML = ps.slice(0, 3).map(function (p) { return "<span><b>" + esc(p[0].title) + "</b> " + esc(named(p[0])) + "</span>"; }).join("");
+      });
+    }).catch(function () {});
   }
   var getBorn = birthForm(form, function () {});
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   form.addEventListener("change", function (e) {
     var any = $("[name=any]", form), gs = $$("[name=genre]", form);
     if (e.target === any) { any.checked = true; gs.forEach(function (g) { g.checked = false; }); } else if (e.target.name === "genre") any.checked = !gs.some(function (g) { return g.checked; });
-    serve(false);
+    serve(false); if (e.target.name === "bd" || e.target.name === "bt") shift();
   });
   $("#again").addEventListener("click", function () { serve(true); }); $("#whole").addEventListener("click", function () { whole(!open); }); $("#copy").addEventListener("click", function () { copyList(this, list, L.copied); });
   function preset() { var m = /^#make=(\w+)$/.exec(location.hash); if (!m || !AIM[m[1]]) return false; form.need.value = m[1]; serve(false); $("#make").scrollIntoView(); return true; }
   addEventListener("hashchange", preset);
   if (!preset()) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); serve(false); } }, { rootMargin: "500px" }); io.observe(mix); }
+  var far = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { far.disconnect(); shift(); } }, { rootMargin: "700px" }); far.observe($("#shift"));
 })();
