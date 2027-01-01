@@ -174,6 +174,8 @@
       var a = /^(\d{4})-(\d\d)-(\d\d)$/.exec(bd.value), h = /^(\d\d):(\d\d)/.exec(bt.value); if (!a || a[1] < 1900 || a[1] > 2100) return null;
       return { date: new Date(+a[1], a[2] - 1, +a[3], h ? +h[1] : 12, h ? +h[2] : 0), hour: !!h };
     };
+    function full() { [bd, bt].forEach(function (x) { x.classList.toggle("full", !!x.value); }); }
+    full(); [bd, bt].forEach(function (x) { x.addEventListener("input", full); });
     [bd, bt].forEach(function (x) { x.addEventListener("change", function () { try { if (read()) sessionStorage.setItem(KEY, bd.value + "T" + bt.value); else sessionStorage.removeItem(KEY); } catch (e) {} change(); }); });
     return read;
   }
