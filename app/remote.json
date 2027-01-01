@@ -1,7 +1,6 @@
 {
  "scout": "https://wuyin-scout.pocket-relay.workers.dev/scout",
  "hear": "https://wuyin-scout.pocket-relay.workers.dev/hear",
- "handoff": "https://soundiiz.com/go/import-playlist",
  "songs": "https://sonaorbit.app/tuneparade/app/songs.json",
  "songsVersion": 7
 }
