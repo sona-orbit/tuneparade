@@ -140,17 +140,56 @@
     $$("[data-f]", notes).forEach(function (b, _, all) { b.addEventListener("click", function () { all.forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $(".ngrid", notes).classList.toggle("some", !!b.dataset.f); cards.forEach(function (x) { x.hidden = !!b.dataset.f && x.dataset.tone !== b.dataset.f; }); $$(".ad", notes).forEach(function (a) { a.style.display = b.dataset.f ? "none" : ""; }); }); });
   }
 
-  // ── birth year ──
+  // ── BaZi: four pillars, the share of each phase, which tones to play more. Same numbers as the app (Core/Bazi.swift). ──
+  var HID = [[9], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 6, 4], [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0]], mod = function (a, n) { return (a % n + n) % n; };
+  function spread(b) { var h = HID[b], w = h.length === 1 ? [1] : h.length === 2 ? [.7, .3] : [.6, .3, .1]; return h.map(function (s, i) { return [s, w[i]]; }); }
+  function sunAt(d) {      // apparent longitude, Meeus ch. 25, good to about 0.01 degree
+    var t = (d / 864e5 + 2440587.5 + 64 / 86400 - 2451545) / 36525, r = PI / 180, m = (357.52911 + t * (35999.05029 - t * .0001537)) * r;
+    return mod(280.46646 + t * (36000.76983 + t * .0003032) + (1.914602 - t * (.004817 + t * .000014)) * Math.sin(m) + (.019993 - .000101 * t) * Math.sin(2 * m) + .000289 * Math.sin(3 * m) - .00569 - .00478 * Math.sin((125.04 - 1934.136 * t) * r), 360);
+  }
+  function pillars(d, hour) {      // [stem, branch] of year, month, day, hour
+    var sun = sunAt(d), mo = d.getMonth(), y = d.getFullYear() - (mo < 2 && sun > 270 && sun < 315 ? 1 : 0), ys = mod(y - 4, 10), m = fl(mod(sun - 315, 360) / 30);
+    var n = mod(Math.round(Date.UTC(d.getFullYear(), mo, d.getDate()) / 864e5) + 2440588 + (hour && d.getHours() >= 23 ? 1 : 0) + 49, 60), hb = fl((d.getHours() + 1) / 2) % 12;
+    return [[ys, mod(y - 4, 12)], [(ys % 5 * 2 + 2 + m) % 10, (2 + m) % 12], [n % 10, n % 12], hour ? [(n % 10 % 5 * 2 + hb) % 10, hb] : null];
+  }
+  function chart(b) {
+    var p = pillars(b.date, b.hour), five = [0, 0, 0, 0, 0], all = 0, me = fl(p[2][0] / 2), stem = function (s, w) { five[fl(s / 2)] += w; all += w; }, branch = function (x, w) { spread(x).forEach(function (h) { stem(h[0], w * h[1]); }); };
+    branch(p[1][1], 40); branch(p[2][1], 15); branch(p[0][1], 10); stem(p[1][0], 12); stem(p[0][0], 8); if (p[3]) { branch(p[3][1], 10); stem(p[3][0], 12); }
+    var share = five.map(function (x) { return x / all; }), help = share[me] + share[(me + 4) % 5], build = help <= .45 ? 0 : help >= .55 ? 2 : 1, low = [.8, -.5, -.5, -1, 1], high = [-1, 1, .7, .5, -.7], want = [];
+    (build === 0 ? low : build === 2 ? high : (help < .5 ? low : high).map(function (x) { return x * .5; })).forEach(function (x, k) { var i = (me + k) % 5; want[i] = x + .6 * (.2 - share[i]); });
+    if ([11, 0, 1].indexOf(p[1][1]) >= 0) want[1] += .35; if ([5, 6, 7].indexOf(p[1][1]) >= 0) want[4] += .35;
+    return { pillars: p, share: share, build: build, want: want, me: me, need: [0, 1, 2, 3, 4].filter(function (i) { return want[i] > 0; }).sort(function (a, b) { return want[b] - want[a]; }).slice(0, 3) };
+  }
+  function wantNow(c, d) {
+    var p = pillars(d, true), now = [0, 0, 0, 0, 0]; now[toneAt(d.getHours())] += .5; now[fl(p[2][0] / 2)] += .2;
+    spread(p[2][1]).forEach(function (h) { now[fl(h[0] / 2)] += .2 * h[1]; }); spread(p[1][1]).forEach(function (h) { now[fl(h[0] / 2)] += .1 * h[1]; });
+    return c.want.map(function (w, i) { var v = w + 1.1 * (now[i] - .2); return w > 0 ? Math.max(.05, v) : Math.min(0, v); });
+  }
+  var listed = function (a) { try { return new Intl.ListFormat(root.lang, { type: "conjunction" }).format(a); } catch (e) { return a.join(", "); } };
+  // The birth fields keep their values in this tab only, so the two tools can share them.
+  function birthForm(form, change) {
+    var bd = $("[name=bd]", form), bt = $("[name=bt]", form), KEY = "tp-birth", s = ""; try { s = sessionStorage.getItem(KEY) || ""; } catch (e) {}
+    if (s) { bd.value = s.split("T")[0]; bt.value = s.split("T")[1] || ""; }
+    var read = function () {
+      var a = /^(\d{4})-(\d\d)-(\d\d)$/.exec(bd.value), h = /^(\d\d):(\d\d)/.exec(bt.value); if (!a || a[1] < 1900 || a[1] > 2100) return null;
+      return { date: new Date(+a[1], a[2] - 1, +a[3], h ? +h[1] : 12, h ? +h[2] : 0), hour: !!h };
+    };
+    [bd, bt].forEach(function (x) { x.addEventListener("change", function () { try { if (read()) sessionStorage.setItem(KEY, bd.value + "T" + bt.value); else sessionStorage.removeItem(KEY); } catch (e) {} change(); }); });
+    return read;
+  }
+
   var birth = $("#birth");
   if (birth) {
-    var bd = JSON.parse($("#birthdata").textContent), cyc = [2, 3, 4, 0, 1], bf = $("form", birth);
-    var read = function (ev) {
-      if (ev) ev.preventDefault(); var y = +$("#by").value, out = $("#br"), sub = $("#bs"); if (!(y >= 1900 && y <= 2100)) { out.textContent = bd.bad; sub.textContent = ""; return; }
-      var n = $("#be").checked ? y - 1 : y, s = ((n - 4) % 10 + 10) % 10, t = cyc[s % 5], over = s % 2 === 0;
-      out.textContent = bd.result.replace("{y}", n).replace("{g}", bd.plain[s]).replace("{x}", bd.tones[t]).replace("{k}", over ? bd.over : bd.under); sub.textContent = over ? bd.less : bd.more; $("#bl").href = bd.base + T[t] + "/";
-      birth.dataset.tone = T[t]; var w = $(".bwalk", birth).walk; w.o.line = [[T[t], .5, .95]]; w.redraw();
+    var bd = JSON.parse($("#birthdata").textContent), bf = $("form", birth), getBirth = birthForm(bf, function () { showBirth(); });
+    var showBirth = function () {
+      var b = getBirth(), out = $("#br"), sub = $("#bs"); $(".bz", birth).hidden = !b; if (!b) { out.textContent = bd.bad; sub.textContent = ""; return; }
+      var c = chart(b), names = c.need.map(function (i) { return bd.tones[i]; }), stuff = listed(c.need.map(function (i) { return bd.stuff[i]; })), rep = [bd.stuff[c.me], stuff];
+      out.textContent = bd.title.replace("%@", listed(names)); sub.textContent = bd.why[c.build].replace(/%@/g, function () { return rep.shift(); });
+      $(".bz ol", birth).innerHTML = c.pillars.map(function (p, i) { var cell = function (s, t) { return '<b data-tone="' + T[t] + '" lang="zh-Hant">' + s + "</b>"; }; return "<li><span>" + esc(bd.cols[i]) + "</span>" + (p ? cell("甲乙丙丁戊己庚辛壬癸"[p[0]], fl(p[0] / 2)) + cell("子丑寅卯辰巳午未申酉戌亥"[p[1]], fl(HID[p[1]][0] / 2)) : "<i>?</i>") + "</li>"; }).join("");
+      var top = Math.max.apply(null, c.share.concat(.5)); $(".bz ul", birth).innerHTML = c.share.map(function (v, i) { return '<li data-tone="' + T[i] + '"><span>' + esc(bd.stuff[i]) + '</span><u style="--w:' + (v / top * 100).toFixed(0) + '%"></u><span>' + Math.round(v * 100) + "%</span></li>"; }).join("");
+      birth.dataset.tone = T[c.need[0]]; var w = $(".bwalk", birth).walk; w.o.line = c.need.length > 1 ? c.need.map(function (i, k) { return [T[i], .82 - k * .3, k ? .7 : .95]; }) : [[T[c.need[0]], .5, .95]]; w.redraw();
     };
-    bf.addEventListener("submit", read); $("#be").addEventListener("change", function () { read(); }); $("#by").addEventListener("change", function () { read(); }); read();
+    bf.addEventListener("submit", function (e) { e.preventDefault(); showBirth(); }); if (!$("[name=bd]", bf).value) $("[name=bd]", bf).value = "1990-06-15"; showBirth();
   }
 
   // ── home ──
@@ -198,13 +237,19 @@
       return a;
     });
   }
-  function plan(need, minutes, d) {
+  function plan(need, minutes, d, want) {
+    if (want && need !== "sleep") {      // only the tones the chart asks for, in the generating order
+      var most = function (x, y) { return want[y] - want[x]; }, lead = need === "now" ? [0, 1, 2, 3, 4].sort(most)[0] : START[need], n = minutes <= 30 ? 1 : minutes <= 75 ? 2 : 3;
+      var go = [lead].concat([0, 1, 2, 3, 4].filter(function (t) { return t !== lead && want[t] > 0; }).sort(most).slice(0, n - 1).sort(function (a, b) { return mod(a - lead, 5) - mod(b - lead, 5); })), ws = go.map(function (t, i) { return Math.max(.4, (i ? 1 : 1.3) + .4 * want[t]); }), total = ws.reduce(function (a, b) { return a + b; }, 0);
+      return go.map(function (t, i) { return [t, ws[i] / total]; });
+    }
     var slot = toneAt(d.getHours()), start = need === "now" ? slot : START[need], stops = need === "sleep" || need === "now" && slot === 4 || minutes <= 30 ? 1 : minutes <= 75 ? 2 : 3, legs = [], se = season(d), sum = 0;
     for (var i = 0; i < stops; i++) { var t = (start + i) % 5, w = (i ? 1 : 1.3) + (t === se ? .25 : 0); legs.push([t, w]); sum += w; }
     return legs.map(function (l) { return [l[0], l[1] / sum]; });
   }
   function jump(a, b) { var c = Math.max(0, Math.abs(a.feel[0] - b.feel[0]) - 2) * .09; if (a.bpm && b.bpm) { var r = Math.max(a.bpm, b.bpm) / Math.min(a.bpm, b.bpm); c += Math.min(Math.max(0, r - 1.25), Math.abs(r - 2)) * .25; } return c; }
-  function compose(all, legs, minutes, need, genres, d, avoid) {
+  function compose(all, legs, minutes, need, genres, d, avoid, want) {
+    var lo = want && Math.min.apply(null, want), wide = want && Math.max(.01, Math.max.apply(null, want) - lo), suits = function (s) { if (s.w === want) return s.wv; var a = 0, b = 0; s.fit.forEach(function (f, t) { f = Math.pow(f, 4); a += f * (want[t] - lo) / wide; b += f; }); s.w = want; return s.wv = b ? a / b : .5; };
     var pool = genres.length ? all.filter(function (s) { return genres.indexOf(s.genre) >= 0; }) : all, whole = minutes * 60, clock = 0, due = 0, out = [], used = {}, singers = {}, styles = {}, en = [5, 7, 5, 5, 2.5][toneAt(d.getHours())];
     legs.forEach(function (leg, i) {
       due = i === legs.length - 1 ? whole : due + whole * leg[1]; var n = 0;
@@ -213,7 +258,7 @@
         pool.forEach(function (s) {
           if (used[s.id] || avoid[s.id] || prev && prev.key === s.key) return; var fit, v;
           if (need === "now") fit = Math.max(0, 1 - Math.abs(s.feel[0] - en) / 6); else { fit = near(AIM[need][0].map(function (x, k) { return x + (AIM[need][1][k] - x) * t; }), s.feel); if ((need === "focus" || need === "sleep") && s.sung) fit *= .75; }
-          v = .65 * fit + .25 * s.fit[leg[0]] + (s.tone === leg[0] ? .1 : -.02) + Math.random() * .1 - (singers[s.key] ? .25 : 0) - (prev ? jump(prev, s) : 0) + (s.genre === L.home ? .02 : 0) - .045 * Math.max(0, (styles[s.genre] || 0) - 1) - Math.min(.14, Math.max(0, (s.sec || 235) - 390) / 2000);
+          v = (want ? .45 * fit + .2 * s.fit[leg[0]] + .24 * suits(s) : .65 * fit + .25 * s.fit[leg[0]]) + (s.tone === leg[0] ? .1 : -.02) + Math.random() * .1 - (singers[s.key] ? .25 : 0) - (prev ? jump(prev, s) : 0) + (s.genre === L.home ? .02 : 0) - .045 * Math.max(0, (styles[s.genre] || 0) - 1) - Math.min(.14, Math.max(0, (s.sec || 235) - 390) / 2000);
           if (v > bs) { bs = v; best = s; }
         });
         if (!best) break; var span = best.sec || 235; if (n && clock + span / 2 > due) break;
@@ -230,7 +275,7 @@
   function row(p) {
     var s = p[0], m = [L.genres[s.genre]], who = s.artist; if (s.bpm) m.push(L.tempo[(s.bpm >= 76) + (s.bpm >= 96) + (s.bpm >= 116) + (s.bpm >= 132)] + " (" + s.bpm + ")"); m = m.concat(words(s), s.sung ? L.sung : L.unsung, s.sec ? fl(s.sec / 60) + ":" + pad(s.sec % 60) : []);
     if (!L.cjk && s.latin && !/[A-Za-z]{2}/.test(s.artist)) who = s.latin + " (" + s.artist + ")";
-    return "<li>" + badge(p[1]) + '<span class="sg"><span class="st"><a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">' + esc(s.title) + "</a> <span>" + esc(who) + '</span></span><span class="sm">' + esc(m.join(L.sep)) + "</span></span></li>";
+    return "<li>" + badge(p[1]) + '<span class="sg"><span class="st"><a href="https://music.apple.com/' + L.cc + "/song/" + s.id + '" target="_blank" rel="noopener">' + esc(s.title) + "</a> <span>" + esc(who) + '</span></span><span class="sm">' + esc(m.join(L.sep) + L.sep) + '<a href="https://open.spotify.com/search/' + encodeURIComponent(s.title + " " + s.artist) + '" target="_blank" rel="noopener">Spotify</a></span></span></li>';
   }
   function curve(ps) {
     var w = 640, h = 190, tot = ps.reduce(function (a, p) { return a + (p[0].sec || 235); }, 0), x = 0, pts = [], bands = "", d = "";
@@ -240,18 +285,19 @@
   }
   function whole(v) { open = v; list.classList.toggle("short", !v); var b = $("#whole"); b.setAttribute("aria-expanded", v); b.textContent = v ? L.less : L.whole; b.hidden = last.length < 9; }
   function serve(fresh) {
-    var d = new Date(), need = form.need.value, minutes = +form.min.value, genres = $$("[name=genre]:checked", form).map(function (x) { return $$("[name=genre]", form).indexOf(x); });
+    var d = new Date(), born = getBorn(), ch = born && chart(born), want = ch ? wantNow(ch, d) : null, need = form.need.value, minutes = +form.min.value, genres = $$("[name=genre]:checked", form).map(function (x) { return $$("[name=genre]", form).indexOf(x); });
     mix.classList.add("busy");
     load().then(function (all) {
-      var legs = plan(need, minutes, d), avoid = {}, few = false; if (fresh) last.forEach(function (p) { avoid[p[0].id] = 1; });
-      var ps = compose(all, legs, minutes, need, genres, d, avoid); if (ps.length < Math.max(3, minutes * 60 / 235 / 2)) { few = genres.length > 0; ps = compose(all, legs, minutes, need, [], d, avoid); }
+      var legs = plan(need, minutes, d, want), avoid = {}, few = false; if (fresh) last.forEach(function (p) { avoid[p[0].id] = 1; });
+      var ps = compose(all, legs, minutes, need, genres, d, avoid, want); if (ps.length < Math.max(3, minutes * 60 / 235 / 2)) { few = genres.length > 0; ps = compose(all, legs, minutes, need, [], d, avoid, want); }
       last = ps; mix.dataset.tone = T[legs[0][0]]; var w = $(".mixwalk").walk; w.o.line = [[T[legs[0][0]], .8, .92]]; w.redraw();
-      $("#why").textContent = need === "now" ? fill(L.both, L.moments[season(d)][part(d.getHours())], L.open[legs[0][0]]) : L.why[need];
+      $("#why").textContent = ch && need === "now" ? fill(L.fate, listed(legs.map(function (l) { return L.stuff[l[0]]; })), L.open[legs[0][0]]) : need === "now" ? fill(L.both, L.moments[season(d)][part(d.getHours())], L.open[legs[0][0]]) : L.why[need];
       $("#mroute").innerHTML = '<span class="route">' + legs.map(function (l) { return "<span>" + badge(l[0]) + esc(L.tones[l[0]]) + "</span>"; }).join(arrow) + "</span>";
       $("#mcount").textContent = fill(L.count, ps.length, Math.round(ps.reduce(function (a, p) { return a + (p[0].sec || 235); }, 0) / 60)) + (few ? " " + L.few : "");
       $("#mcurve").innerHTML = curve(ps); list.innerHTML = ps.map(row).join(""); whole(open); mix.classList.remove("busy");
     }).catch(function () { songs = null; mix.classList.remove("busy"); $("#mcount").textContent = L.fail; });
   }
+  var getBorn = birthForm(form, function () {});
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   form.addEventListener("change", function (e) {
     var any = $("[name=any]", form), gs = $$("[name=genre]", form);
